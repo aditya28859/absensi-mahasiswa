@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Absensi Mahasiswa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{
+margin:0;height:100vh;
+background:linear-gradient(135deg,#667eea,#764ba2);
+display:flex;align-items:center;justify-content:center
+}
+.card{
+background:#fff;width:400px;padding:25px;border-radius:15px;
+box-shadow:0 15px 40px rgba(0,0,0,.2);text-align:center
+}
+input,button{
+width:100%;padding:12px;margin-bottom:10px;
+border-radius:8px;border:1px solid #ccc
+}
+button{border:none;font-weight:600;cursor:pointer}
+.btn-primary{background:#667eea;color:#fff}
+.btn-danger{background:#e74c3c;color:#fff}
+.btn-secondary{background:#2ecc71;color:#fff}
+table{
+width:100%;border-collapse:collapse;margin-top:15px;font-size:13px
+}
+th,td{border:1px solid #ddd;padding:6px}
+th{background:#667eea;color:#fff}
+.success{color:#2ecc71}
+.error{color:#e74c3c}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="card" id="loginCard">
+<h2>Login Mahasiswa</h2>
+<input id="nim" placeholder="NIM">
+<input id="password" type="password" placeholder="Password">
+<button class="btn-primary" onclick="login()">Login</button>
+<div class="error" id="loginMsg"></div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="card" id="dashboardCard" style="display:none">
+<h3 id="welcome"></h3>
+
+<button class="btn-primary" onclick="absen()">Absen Hari Ini</button>
+<div id="absenMsg"></div>
+
+<button class="btn-secondary" onclick="tampilRekap()">Lihat Rekap Absensi</button>
+
+<div id="rekap"></div>
+
+<button class="btn-danger" onclick="logout()">Logout</button>
+</div>
+
+<script>
+/* ===== DATA MAHASISWA ===== */
+const mahasiswa=[
+{nim:"2023001",nama:"Aditya",password:"123"},
+{nim:"2023002",nama:"Budi",password:"123"},
+{nim:"2023003",nama:"Citra",password:"123"},
+{nim:"2023004",nama:"Dewi",password:"123"},
+{nim:"2023005",nama:"Eka",password:"123"},
+{nim:"2023006",nama:"Fajar",password:"123"},
+{nim:"2023007",nama:"Gilang",password:"123"},
+{nim:"2023008",nama:"Hana",password:"123"},
+{nim:"2023009",nama:"Indra",password:"123"},
+{nim:"2023010",nama:"Joko",password:"123"},
+{nim:"2023011",nama:"Kiki",password:"123"},
+{nim:"2023012",nama:"Lina",password:"123"},
+{nim:"2023013",nama:"Maya",password:"123"},
+{nim:"2023014",nama:"Nanda",password:"123"},
+{nim:"2023015",nama:"Oki",password:"123"},
+{nim:"2023016",nama:"Putri",password:"123"},
+{nim:"2023017",nama:"Rian",password:"123"},
+{nim:"2023018",nama:"Salsa",password:"123"},
+{nim:"2023019",nama:"Tono",password:"123"},
+{nim:"2023020",nama:"Umar",password:"123"},
+{nim:"2023021",nama:"Vina",password:"123"},
+{nim:"2023022",nama:"Wahyu",password:"123"},
+{nim:"2023023",nama:"Xena",password:"123"},
+{nim:"2023024",nama:"Yoga",password:"123"},
+{nim:"2023025",nama:"Zahra",password:"123"},
+{nim:"2023026",nama:"Aldi",password:"123"},
+{nim:"2023027",nama:"Bella",password:"123"},
+{nim:"2023028",nama:"Cahyo",password:"123"},
+{nim:"2023029",nama:"Dimas",password:"123"},
+{nim:"2023030",nama:"Elsa",password:"123"}
+];
+
+/* ===== LOGIN ===== */
+function login(){
+const nim=document.getElementById("nim").value;
+const password=document.getElementById("password").value;
+const user=mahasiswa.find(m=>m.nim===nim && m.password===password);
+if(user){
+localStorage.setItem("login","true");
+localStorage.setItem("nim",user.nim);
+tampilDashboard();
+}else{
+document.getElementById("loginMsg").innerText="NIM atau Password salah";
+}
+}
+
+function tampilDashboard(){
+document.getElementById("loginCard").style.display="none";
+document.getElementById("dashboardCard").style.display="block";
+const nim=localStorage.getItem("nim");
+const user=mahasiswa.find(m=>m.nim===nim);
+document.getElementById("welcome").innerText="Selamat Datang, "+user.nama;
+}
+
+/* ===== ABSENSI ===== */
+function absen(){
+const today=new Date().toLocaleDateString();
+const key="absen_"+localStorage.getItem("nim");
+if(localStorage.getItem(key)===today){
+document.getElementById("absenMsg").innerHTML="<p class='error'>Sudah absen hari ini</p>";
+}else{
+localStorage.setItem(key,today);
+document.getElementById("absenMsg").innerHTML="<p class='success'>Absensi berhasil</p>";
+}
+}
+
+/* ===== REKAP ===== */
+function tampilRekap(){
+let html="<table><tr><th>No</th><th>NIM</th><th>Nama</th><th>Status</th><th>Tanggal</th></tr>";
+mahasiswa.forEach((m,i)=>{
+const tgl=localStorage.getItem("absen_"+m.nim);
+html+=`
+<tr>
+<td>${i+1}</td>
+<td>${m.nim}</td>
+<td>${m.nama}</td>
+<td>${tgl?"Hadir":"Belum Absen"}</td>
+<td>${tgl?tgl:"-"}</td>
+</tr>`;
+});
+html+="</table>";
+document.getElementById("rekap").innerHTML=html;
+}
+
+function logout(){
+localStorage.clear();
+location.reload();
+}
+
+if(localStorage.getItem("login")==="true"){
+tampilDashboard();
+}
+</script>
+
+</body>
+</html>
